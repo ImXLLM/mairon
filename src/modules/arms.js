@@ -2,7 +2,7 @@
 // Arms are drawn in first person; in third person a simple rider figure stands in (until the character block).
 // Lineage: adapted from the author's dezhban hand.js / weapon.js visuals.
 import * as THREE from 'three';
-import { lerp, smooth } from '../core/math.js';
+import { lerp, smooth, clamp } from '../core/math.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o });
 const SKIN = 0xc99873, SLEEVE = 0x2f4a2b, LEATHER = 0x4a3220;
@@ -73,24 +73,39 @@ export default {
     rig.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.renderOrder = 4; o.material.depthTest = true; } });
     ctx.camera.add(rig);
     const rider = (this.rider = makeRider()); rider.visible = false; ctx.scene.add(rider);
-    this.sw = 0; this.side = 1; this.raise = 1;
+    this.sw = 0; this.side = 1; this.raise = 1; this.guard = 0;
     ctx.state.armed = 'sword';
-    // a simple visual swing so the first scene feels alive (rules: combat block)
-    ctx.events.on('swing', () => { if (this.sw <= 0) { this.sw = 0.5; this.side = -this.side; } });
+    // directional swing animation, driven by the combat module (owner: directional swings from mouse movement)
+    this.swDir = 'right'; this.swDur = 0.4; this.guard = 0;
+    ctx.events.on('swing:anim', ({ dir, dur }) => { this.sw = dur; this.swDur = dur; this.swDir = dir; });
+    ctx.events.on('weapon:dropped', () => { this.raise = 0; });
   },
   update(dt, ctx) {
     const p = ctx.player, fp = ctx.state.view === 'fp', rig = this.rig;
     rig.visible = fp && !ctx.state.hideArms;
-    this.raise = lerp(this.raise, ctx.state.armed ? 1 : 0, 1 - Math.exp(-dt * 8));
-    // swing animation
-    let sw = 0, arc = 0;
-    if (this.sw > 0) { const t = 1 - this.sw / 0.5; sw = Math.sin(Math.min(1, t * 1.6) * Math.PI); arc = this.side * (1 - smooth(0.15, 0.95, t)) * sw; this.sw -= dt; if (this.sw < 0) this.sw = 0; }
+        // swing animation — left / right / up (overhead) / thrust, plus a raised guard stance
+    const S = ctx.state, dir = this.swDir;
+    let sw = 0, ax = 0, ay = 0, az = 0, px = 0, py = 0, pz = 0;
+    if (this.sw > 0) {
+      const t = 1 - this.sw / this.swDur, e = Math.sin(clamp(t) * Math.PI); this.sw -= dt; if (this.sw < 0) this.sw = 0;
+      sw = e;
+      if (dir === 'right') { ay = -1.6 * e; az = -0.5 * e; px = -0.22 * e; pz = -0.16 * e; }
+      else if (dir === 'left') { ay = 1.7 * e; az = 0.7 * e; px = 0.14 * e; pz = -0.16 * e; }
+      else if (dir === 'up') { ax = -1.9 * e; py = 0.22 * e; pz = -0.14 * e; }
+      else { ax = -0.5 * e; pz = -0.42 * e; px = -0.1 * e; } // thrust: straight forward
+    }
+    this.guard = lerp(this.guard, S.block ? 1 : 0, 1 - Math.exp(-dt * 14));
+    const g = this.guard, gd = S.dir === 'left' ? -1 : 1;
+    if (S.block && this.sw <= 0) { ay += gd * 0.5 * g; az += gd * 0.9 * g; px += -0.16 * g; py += 0.16 * g; ax += 0.35 * g; }
     const sp = Math.min(1, (p.speed || 0) / 4.3), T = ctx.uniforms.uTime.value;
     const bob = Math.sin(p.bob) * 0.012 * sp, breathe = Math.sin(T * 1.7) * 0.004;
-    const run = smooth(0.55, 1, (p.speed || 0) / 7.4);
+    const run = smooth(0.55, 1, (p.speed || 0) / 7.4) * (1 - g) * (1 - sw);
+    const show = ctx.state.armed && !S.dropped ? 1 : 0;
+    this.raise = lerp(this.raise, show, 1 - Math.exp(-dt * 8));
     const H = this.swordHand, R = this.restPos, Q = this.restRot;
-    H.position.set(R.x - arc * 0.3, R.y + (1 - this.raise) * -0.4 + bob + breathe + sw * 0.1 - run * 0.1, R.z + run * 0.05 - sw * 0.2);
-    H.rotation.set(Q.x - run * 0.45 - sw * 1.25, Q.y + arc * 1.5, Q.z + arc * 0.6 - run * 0.2);
+    H.position.set(R.x + px, R.y + (1 - this.raise) * -0.45 + bob + breathe + py - run * 0.1, R.z + pz + run * 0.05);
+    H.rotation.set(Q.x + ax - run * 0.45, Q.y + ay, Q.z + az - run * 0.2);
+    this.sword.visible = !!ctx.state.armed && !S.dropped;
     this.leftHand.position.set(-0.36, -0.42 + bob * 0.8 + breathe + run * 0.1, -0.5 + run * 0.1);
     this.leftHand.rotation.set(0.1 - run * 0.8, 0.25, 0.05);
     // third-person placeholder figure

@@ -14,7 +14,8 @@ const CSS = `
 .scr .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b88a3a,#f0d28a);transition:width .2s}
 .scr button{pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:700;font-size:20px;color:#1b1408;background:linear-gradient(#f0d28a,#c99a48);border:0;border-radius:4px;padding:12px 46px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .scr button:hover{filter:brightness(1.1)}
-.keys{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#e9dfc3;background:rgba(10,12,8,.45);padding:8px 16px;border-radius:6px;max-width:94vw}
+.keys{position:absolute;top:14px;left:16px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#e9dfc3;background:rgba(10,12,8,.35);padding:6px 12px;border-radius:6px;max-width:min(560px,62vw);line-height:1.7}
+#ui.is-touch .keys{display:none}
 .keys b{color:#f0d28a;font-weight:700;margin-left:4px}
 .hide-play{display:none}
 #ui:not(.paused) .hide-play{display:revert}
@@ -22,11 +23,11 @@ const CSS = `
 .clock{position:absolute;top:14px;right:18px;font-size:15px;color:#efe3c2;text-shadow:0 1px 3px #000;background:rgba(10,12,8,.35);padding:4px 12px;border-radius:4px}
 .place{position:absolute;top:12%;left:0;right:0;text-align:center;font-family:"Markazi Text",serif;font-size:44px;color:#f3e6c4;text-shadow:0 2px 12px #000;opacity:0;transition:opacity 1.2s}
 .place.on{opacity:1}
-.toast{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);background:rgba(12,14,9,.7);padding:8px 18px;border-radius:6px;font-size:16px;opacity:0;transition:opacity .4s;white-space:nowrap}
+.toast{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:rgba(12,14,9,.7);padding:8px 18px;border-radius:6px;font-size:16px;opacity:0;transition:opacity .4s;white-space:nowrap}
 .toast.on{opacity:1}
-.dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 2px #000}
-.touch{display:none}
-#ui.is-touch .touch{display:block}
+.dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 2px #000}
+.touch{display:none !important}
+#ui.is-touch .touch{display:block !important}
 .stick{position:absolute;bottom:26px;right:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);pointer-events:auto;touch-action:none}
 .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(240,210,138,.55)}
 .tb{position:absolute;bottom:18px;left:18px;display:grid;grid-template-columns:repeat(3,64px);gap:8px;direction:ltr}
@@ -36,7 +37,7 @@ const CSS = `
 const HTML = `
   <div class="scr on"><h1>مایرون<small>MAIRON</small></h1><p class="sub">سرزمین روهان — عصر سوم</p><div class="bar"><i></i></div><button class="go" style="display:none">آغاز</button></div>
   <div class="clock hide-play"></div><div class="place"></div><div class="dot"></div><div class="toast"></div>
-  <div class="keys"><span><b>W A S D</b>حرکت</span><span><b>Shift</b>دویدن</span><span><b>Space</b>پرش</span><span><b>V</b>اول/سوم‌شخص</span><span><b>کلیک</b>ضربه</span><span><b>T</b>زمان</span><span><b>Esc</b>منو</span></div>
+  <div class="keys"><span><b>W A S D</b>حرکت</span><span><b>Shift</b>دویدن</span><span><b>Space</b>پرش</span><span><b>V</b>اول/سوم‌شخص</span><span><b>کلیک چپ</b>ضربه (با حرکت ماوس جهت‌دار)</span><span><b>کلیک راست</b>دفاع</span><span><b>Q</b>سلاح</span><span><b>R</b>برداشتن سلاح</span><span><b>T</b>زمان</span><span><b>Esc</b>منو</span></div>
   <div class="touch hide-play"><div class="stick"><i></i></div><div class="tb"><button data-a="hit">ضربه</button><button data-a="jump">پرش</button><button data-a="view">دید</button><button data-a="sprint">دویدن</button><button data-a="time">زمان</button><button data-a="pause">منو</button></div></div>`;
 
 export default {

@@ -28,6 +28,10 @@ Modules talk to each other through:
 - `src/modules/sky.js` — day/night (30-min cycle), big skies, sun/moon, fog.
 - `src/modules/player.js` — walking, sprint, jump, collision, slopes, swimming, **first/third-person toggle (V)**.
 - `src/modules/arms.js` — first-person hands + Rohan sword; third-person rider placeholder.
+- `src/config/items.js` — **all combat data**: weapons (sword/spear/axe/bow), hit zones, armour, stamina and combat numbers.
+- `src/core/stamina.js` — pure stamina + armour/zone damage rules (no rendering, unit-testable).
+- `src/modules/combat.js` — directional swings from mouse movement, guard (right mouse / C), parry → counter-thrust window, weak-point hits, weapon drop at zero stamina (R to take it up), death → revive with a penalty, hurt overlay + health/stamina bars.
+- `src/modules/enemies.js` — 5 Isengard orcs built from separate limb meshes (so weak points are real), each with its own stamina and an AI state machine: idle → approach → circle → block/attack → flee → die. `pick()` does the hit test and returns the zone.
 - `src/modules/hud.js` — title/pause, hints, toasts, clock, touch controls (fa, RTL).
 - `src/core/i18n.js` — language switch + Persian digits (UI is multi-language by owner's decision).
 
@@ -38,6 +42,8 @@ Modules talk to each other through:
 | `npm test` | headless smoke test (software WebGL, no GPU) |
 | `npm run build` | one offline HTML file `mairon.html` |
 | `node tools/shot.mjs` | 8 screenshots for visual review |
+| `node tools/combat.mjs` | 10 headless checks of the combat block (stamina, parry, weak points, orc AI, death) |
+| `node tools/shot_combat.mjs` | 4 screenshots of a fight |
 
 ## Decisions that shaped the code
 - 60fps first → `autoQuality` steps quality down when frames drop; tree count is a hard floor (owner's decision wins over performance).

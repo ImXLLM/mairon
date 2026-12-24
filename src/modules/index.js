@@ -9,5 +9,7 @@ import vegetation from './vegetation.js';
 import fires from './fires.js';
 import player from './player.js';
 import arms from './arms.js';
+import combat from './combat.js';
+import enemies from './enemies.js';
 
-export const modules = [input, hud, terrain, sky, structures, vegetation, fires, player, arms];
+export const modules = [input, hud, terrain, sky, structures, vegetation, fires, player, combat, enemies, arms];

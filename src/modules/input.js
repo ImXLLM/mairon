@@ -72,9 +72,14 @@ export default {
     if (kx || sx || I._ax) I.x = kx + sx;
     if (ky || sy || I._ay) I.y = ky + sy;
     I._ax = !!(kx || sx); I._ay = !!(ky || sy);
-    I.attack = I.mouse || I.touchHit || false;
-    I.block = I.rmb || I.touchBlock || h('KeyC');
-    I.sprint = h('ShiftLeft', 'ShiftRight') || !!I.touchSprint;
+    // device-driven flags overwrite I.attack / I.block / I.sprint only when a device is actually used,
+    // so the command layer, autopilot and headless tests can drive them directly (same rule as the axes).
+    const devAttack = I.mouse || I.touchHit, devBlock = I.rmb || I.touchBlock || h('KeyC');
+    if (devAttack || I._at) I.attack = !!devAttack;
+    if (devBlock || I._bl) I.block = !!devBlock;
+    I._at = !!devAttack; I._bl = !!devBlock;
+    if (h('ShiftLeft', 'ShiftRight') || I.touchSprint || I._sp) I.sprint = h('ShiftLeft', 'ShiftRight') || !!I.touchSprint;
+    I._sp = h('ShiftLeft', 'ShiftRight') || !!I.touchSprint;
     I.walk = h('AltLeft', 'AltRight');
     I.lmbPressed = false;
     if (I.tap) { I.tap = false; I.attackPressed = true; } else I.attackPressed = false;

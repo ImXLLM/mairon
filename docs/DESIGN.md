@@ -187,3 +187,30 @@ Language: Persian questions → owner's choice recorded verbatim.
 | git setup | git init + commit every step to GitHub (owner's priority) |
 | Stack | Same as existing engine: Three.js + vanilla JS + ES modules + single-file HTML build |
 | Test/CI | Yes, from the start |
+
+## Build Block B — Engine kernel + Rohan V1 slice (بلوک ساخت B)
+
+| Question | Decision |
+|---|---|
+| Engine reuse for rendering/world | Take the existing engine's streaming/terrain parts, copy and clean them |
+| First visible scene | Keep + a few villages (start of the V1 slice) |
+| Player in the first playable block | First-person, with visible hands/sword |
+
+**As built:** 1.6 × 1.6 km Eastfold slice · Edras (palisade keep, hall, tower, beacon) · Underharrow & Upbourn · East-watch outpost · Snowbourn river + bridge · 3 roads · 5 biomes · 3600 trees (owner: 3–5k) · day/night · first-person rider with sword + third-person toggle.
+
+## Build Block C — Combat (بلوک ساخت C — نبرد)
+
+| Question | Decision |
+|---|---|
+| Signature of the next block | Combat (the owner's signature feature) |
+| Combat camera | First person is primary (V still toggles third person) |
+| First enemies | Orcs of Isengard, near the eastern border / East-watch |
+| Swing style | Directional swings chosen by mouse movement (left / right / up / thrust) |
+| Stamina numbers | Medium — about 12 swings from a full bar; zero = weapon falls (cost to take it up again) |
+| Weak points | 4: head, torso, right arm, left leg — an unarmoured limb takes double damage |
+| Thrust | Counter-thrust right after a well-timed block (parry) |
+| Orc count | 5 |
+| Orc AI | Attacks, blocks and circles using its own stamina, and **flees when the fight turns against it** |
+| Hurt feedback | Full: blood on screen, camera shake, hit marker, health + stamina bars |
+
+**As built:** `src/config/items.js` (weapons, zones, armour, stamina + combat numbers) · `src/core/stamina.js` (pure logic) · `src/modules/combat.js` (directional swings, guard, parry → counter-thrust, weak-point damage, weapon drop, death → revive weaker, blood overlay + bars) · `src/modules/enemies.js` (5 orcs built limb by limb: captain + 4, own stamina, approach / circle / block / attack / flee / die) · `arms.js` plays the four swing directions and a guard stance · `tools/combat.mjs` (10 headless checks, all passing).
