@@ -1,0 +1,14 @@
+{
+  "name": "mairon",
+  "version": "0.0.1",
+  "description": "Mairon — an epic immersive-strategy game set in Third Age Rohan. Built block by block, on our own engine.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/smoke.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "author": "ImXLLM",
+  "license": "UNLICENSED"
+}
