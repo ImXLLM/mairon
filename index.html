@@ -2,22 +2,19 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مایرون — Mairon</title>
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0d0b07; color: #e8dcc0;
-               font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
-  #boot { text-align: center; }
-  h1 { font-weight: 700; letter-spacing: .04em; margin: 0 0 .4em; color: #d8b56a; }
-  p { opacity: .75; margin: .2em 0; }
+@font-face{font-family:Vazirmatn;font-weight:400;src:url(src/assets/Vazirmatn-Regular.woff2) format("woff2")}
+@font-face{font-family:Vazirmatn;font-weight:700;src:url(src/assets/Vazirmatn-Bold.woff2) format("woff2")}
+@font-face{font-family:"Markazi Text";font-weight:700;src:url(src/assets/MarkaziText-Bold.woff2) format("woff2")}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d08}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 </style>
 </head>
 <body>
-  <div id="boot">
-    <h1>مایرون</h1>
-    <p>Mairon — block-by-block build in progress</p>
-    <p id="status">اسکلت پروژه — بلوک A ساخته شد</p>
-  </div>
-  <script type="module" src="./src/main.js"></script>
+<canvas id="view" tabindex="0"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
