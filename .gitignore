@@ -4,3 +4,4 @@ build/
 *.log
 .DS_Store
 release/
+mairon.html  # build artifact (npm run build)
